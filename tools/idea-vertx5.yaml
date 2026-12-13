@@ -1,0 +1,56 @@
+name: idea-vertx5
+description: IntelliJ JDKs for Vert.x 5 - registers Temurin 11 and 25, 11 is the default for new projects
+run_as_user:
+  - |
+    D="$HOME/.config/JetBrains/IntelliJIdea2026.3/options"
+    mkdir -p "$D"
+    jdk_entry() {
+      N=$1; J=$2
+      MODS=$("$J/bin/java" --list-modules | sed 's/@.*//')
+      echo '    <jdk version="2">'
+      echo "      <name value=\"$N\" />"
+      echo '      <type value="JavaSDK" />'
+      echo "      <version value=\"Temurin $N\" />"
+      echo "      <homePath value=\"$J\" />"
+      echo '      <roots>'
+      echo '        <annotationsPath><root type="composite"><root url="jar://$APPLICATION_HOME_DIR$/plugins/java/lib/resources/jdkAnnotations.jar!/" type="simple" /></root></annotationsPath>'
+      echo '        <classPath><root type="composite">'
+      for m in $MODS; do echo "          <root url=\"jrt://$J!/$m\" type=\"simple\" />"; done
+      echo '        </root></classPath>'
+      echo '        <javadocPath><root type="composite" /></javadocPath>'
+      echo '        <sourcePath><root type="composite">'
+      for m in $MODS; do echo "          <root url=\"jar://$J/lib/src.zip!/$m\" type=\"simple\" />"; done
+      echo '        </root></sourcePath>'
+      echo '      </roots>'
+      echo '    </jdk>'
+    }
+    J11=/usr/lib/jvm/java-11-temurin-jdk
+    J25=$(ls -d /usr/lib/jvm/*25*temurin* | grep -v -- '-jre' | head -1)
+    {
+      echo '<application>'
+      echo '  <component name="ProjectJdkTable">'
+      jdk_entry 11 "$J11"
+      jdk_entry 25 "$J25"
+      echo '  </component>'
+      echo '</application>'
+    } > "$D/jdk.table.xml"
+  - |
+    cat > "$HOME/.config/JetBrains/IntelliJIdea2026.3/options/project.default.xml" <<'EOF'
+    <application>
+      <component name="ProjectManager">
+        <defaultProject>
+          <component name="ProjectRootManager" version="2" languageLevel="JDK_11" project-jdk-name="11" project-jdk-type="JavaSDK" />
+          <component name="MavenImportPreferences">
+            <option name="importingSettings">
+              <MavenImportingSettings>
+                <option name="jdkForImporter" value="11" />
+              </MavenImportingSettings>
+            </option>
+          </component>
+          <component name="MavenRunner">
+            <option name="jreName" value="11" />
+          </component>
+        </defaultProject>
+      </component>
+    </application>
+    EOF

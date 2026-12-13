@@ -1,0 +1,8 @@
+name: tpl-vertx-core
+description: vertx-core workspace on JDK 11/25
+parent: tpl-vertx5
+default-action: claude
+repos:
+  - host-source: ~/path/to/vert.x
+    path: ~/vert.x
+    prime: git config receive.denyCurrentBranch updateInstead

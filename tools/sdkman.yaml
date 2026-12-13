@@ -1,0 +1,19 @@
+name: sdkman
+description: SDKMAN with every installed Temurin JDK registered by major version, 11 as default
+packages:
+  - zip
+  - unzip
+  - curl
+run_as_user:
+  - |
+    curl -s "https://get.sdkman.io?rcupdate=true" | bash
+    echo "sdkman_auto_answer=true" >> "$HOME/.sdkman/etc/config"
+    source "$HOME/.sdkman/bin/sdkman-init.sh"
+    for J in /usr/lib/jvm/*temurin*; do
+      [ -L "$J" ] && continue
+      V=$("$J/bin/java" -XshowSettings:properties -version 2>&1 | sed -n 's/.*java.specification.version = //p')
+      sdk install java "$V" "$J"
+    done
+    sdk default java 11
+    sed -i 's/^sdkman_auto_answer=true$/sdkman_auto_answer=false/' "$HOME/.sdkman/etc/config"
+verify: test -L "$HOME/.sdkman/candidates/java/current"

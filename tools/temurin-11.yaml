@@ -1,0 +1,7 @@
+name: temurin-11
+description: Eclipse Temurin JDK 11 (Adoptium repo)
+packages:
+  - adoptium-temurin-java-repository
+run:
+  - dnf --enablerepo=adoptium-temurin-java-repository install -y temurin-11-jdk
+verify: test -x /usr/lib/jvm/java-11-temurin-jdk/bin/java

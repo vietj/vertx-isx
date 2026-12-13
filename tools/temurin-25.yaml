@@ -1,0 +1,7 @@
+name: temurin-25
+description: Eclipse Temurin JDK 25 (Adoptium repo)
+packages:
+  - adoptium-temurin-java-repository
+run:
+  - dnf --enablerepo=adoptium-temurin-java-repository install -y temurin-25-jdk
+verify: ls -d /usr/lib/jvm/*25*temurin* 2>/dev/null | grep -q .
